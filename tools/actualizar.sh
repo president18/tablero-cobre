@@ -21,7 +21,7 @@ grep -q 'id="resumen"' "$TMP/index.html" || { echo "La página no tiene el bloqu
 (cd "$TMP" && $SC index.html -p "$TABLERO_PWD" -s "$SALT" --short -d out --remember 30 \
   --template-title "Tablero del Cobre · Procables" --template-instructions "Escribe la contraseña para ver el tablero." \
   --template-button "Entrar" --template-placeholder "Contraseña" --template-remember "Recordarme en este equipo" \
-  --template-error "Contraseña incorrecta" --template-color-primary "#b4602f" --template-color-secondary "#0b0e14" >/dev/null)
+  --template-error "Contraseña incorrecta" --template-color-primary "#204391" --template-color-secondary "#232c6f" >/dev/null)
 # comprobación: se puede descifrar y sigue igual
 (cd "$TMP" && mkdir chk && cp out/index.html chk/e.html && cd chk && $SC e.html -p "$TABLERO_PWD" -s "$SALT" --decrypt -d d >/dev/null && cmp -s d/e.html ../index.html) \
   || { echo "Falló la comprobación de cifrado; no se publicó nada"; exit 1; }

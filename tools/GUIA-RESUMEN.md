@@ -10,43 +10,44 @@ Procables **compra en pesos**. Sus proveedores de cable (construcción, potencia
 - Separar las dos causas: cuánto viene del cobre en dólares y cuánto del peso. Un peso más fuerte puede compensar una subida del cobre, y al revés.
 
 ## Historial
-`tools/historial.csv` guarda un renglón por día publicado: `fecha,hora,cobre_usd_lb,usdmxn,cobre_mxn_kg` (cobre_mxn_kg con 2 decimales, calculado con código). Cada corrida agrega (o reemplaza, si ya existe) el renglón de hoy y hace commit de este archivo junto con index.html. Para las comparaciones de 1 semana y 1 mes usa el renglón más cercano a esa fecha (igual o anterior); si el historial no llega tan atrás, busca en la web el cobre y el tipo de cambio de esa fecha y calcula. Si no se puede confirmar, pon "s/d" en ese dato.
+`tools/historial.csv` guarda un renglón por día publicado: `fecha,hora,cobre_usd_lb,usdmxn,cobre_mxn_kg` (cobre_mxn_kg con 2 decimales, calculado con código). La página dibuja con este archivo la gráfica "Cobre en pesos". Cada corrida agrega (o reemplaza, si ya existe) el renglón de hoy y hace commit de este archivo junto con index.html. Para las comparaciones de 1 semana y 1 mes usa el renglón más cercano a esa fecha (igual o anterior); si el historial no llega tan atrás, busca en la web el cobre y el tipo de cambio de esa fecha y calcula. Si no se puede confirmar, pon "s/d" en ese dato.
 
 ## Formato (todos los campos son obligatorios)
 
 ```json
 {
- "fecha": "3 dic 2026",           // fecha corta en español
- "iso": "2026-12-03",
- "hora": "06:31",                  // hora CDMX de la actualización
- "cobre": 5.56,                    // COMEX, USD/lb (referencia de la calculadora)
- "usdmxn": 19.60,                  // tipo de cambio MXN por USD
- "tono": "alza",                   // presión sobre las listas en pesos: alza | baja | lateral | rebote (cambió de dirección)
- "tono_txt": "Presión de alza",    // 2-3 palabras, ej. "Presión de alza", "Presión de baja", "Sin presión clara", "Cambio de dirección"
- "titular": "…",                   // 1 oración, máx 170: hacia dónde empuja la presión sobre las listas en pesos y por qué (cobre en USD y peso)
+ "fecha": "15 dic 2026",          // fecha corta en español
+ "iso": "2026-12-15",
+ "hora": "06:31",                  // hora CDMX de la actualización (24 h; la página la muestra como 6:31 a.m.)
+ "cobre": 5.40,                    // COMEX, USD/lb (referencia de la calculadora)
+ "usdmxn": 19.83,                  // tipo de cambio MXN por USD
+ "tono": "baja",                   // presión sobre las listas en pesos: alza | baja | lateral | rebote (cambió de dirección)
+ "tono_txt": "Presión de baja",    // 2-3 palabras, ej. "Presión de alza", "Presión de baja", "Sin presión clara", "Cambio de dirección"
+ "titular": "…",                   // 1 oración, máx 170: hacia dónde empuja la presión sobre las listas en pesos, por qué y qué conviene hacer al comprar
  "datos": [                        // exactamente 4, en este orden; c = "u" (sube), "d" (baja) o ""
-  {"k":"Cobre en pesos","v":"$240/kg","c":""},
-  {"k":"vs 1 semana","v":"+1.2%","c":"u"},
-  {"k":"vs 1 mes","v":"−8.5%","c":"d"},
-  {"k":"USD/MXN","v":"19.60","c":""}
+  {"k":"Cobre en pesos","v":"$236/kg","c":"d"},
+  {"k":"vs 1 semana","v":"−2.00 %","c":"d"},
+  {"k":"vs 1 mes","v":"−5.20 %","c":"d"},
+  {"k":"USD/MXN","v":"19.83","c":""}
  ],
- "paso": ["…"],                    // 2-4 puntos, máx 95: qué movió al cobre en dólares y al peso en las últimas 24-48 h
- "procables": ["…"],               // 2-4 puntos, máx 95: qué significa para las compras en pesos (ver reglas)
- "vigilar": ["…"],                 // 2-4 puntos, máx 95: próximos eventos con fecha (ej. "Vie 4 dic: empleo en EE.UU.")
+ "paso": [                         // 2-4 puntos: qué movió al cobre en dólares y al peso en las últimas 24-48 h
+  {"t":"La Fed subió su tasa 25 pb y apunta a más alzas en 2027.","u":"https://…artículo exacto…"}
+ ],
+ "vigilar": [                      // 2-4 puntos: próximos eventos con fecha, solo futuros
+  {"t":"Mar 15 dic: precios al productor (PPI) de EE.UU.","u":"https://www.bls.gov/schedule/…"}
+ ],
  "fuentes": [{"t":"Trading Economics","u":"https://…"}]
 }
 ```
 
-## Reglas de "procables"
-- Primer punto: cobre en pesos hoy y su cambio contra 1 semana, ej. "Cobre en pesos: ~$240/kg, +1.2% en la semana ($5.56/lb × 2.20462 × 19.60)."
-- Después, implicaciones prácticas según la presión:
-  - Presión de alza: con proveedores que respetan el precio del pedido, conviene adelantar compras antes de que suban la lista; con los que cobran al precio de factura, adelantar no protege.
-  - Presión de baja: pedir lo justo y pedir a los proveedores que bajen su lista; las listas tardan en bajar.
-  - Sin presión clara: comprar normal.
-- Si el aluminio se movió fuerte (más de 3% en la semana), mencionarlo: también se compra cable de aluminio. El cobre desnudo sigue al cobre casi 1 a 1; en el cable de construcción el cobre pesa menos (forro y fabricación).
-- No dar recomendaciones de inversión.
+## Links en "paso" y "vigilar"
+- Cada punto lleva su link `u`: en "paso", el artículo o nota exacta de donde salió el dato (la página que abriste, no la portada del sitio ni una búsqueda); en "vigilar", el calendario oficial o el anuncio del evento (BLS, Fed, INEGI, Banxico, NBS de China) o una nota que lo confirme.
+- Solo links https que abriste ese día. Si un punto no tiene un link confiable, cambia el punto por otro que sí lo tenga.
+- El texto `t` mide máx 110 caracteres y no repite el link.
+- Ya no existe la sección "Para Procables": lo práctico para compras (adelantar, pedir lo justo, negociar la lista) va en una sola idea dentro del titular cuando aplique.
 
 ## Reglas de redacción
+- Porcentajes con 2 decimales, un espacio antes de % y signo explícito: +1.20 %, −2.00 %. Fechas en el texto como "Mar 15 dic".
 - Español de México, frases cortas y directas, sin adjetivos de relleno.
 - Solo hechos de fuentes consultadas ese día; nunca inventar cifras. Si un dato no se pudo confirmar, no se incluye.
 - Los eventos de "vigilar" deben ser futuros respecto a la fecha del resumen.

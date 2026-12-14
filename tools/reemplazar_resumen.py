@@ -7,7 +7,7 @@ from datetime import date
 
 REQ = {"fecha": str, "iso": str, "hora": str, "cobre": (int, float), "usdmxn": (int, float),
        "tono": str, "tono_txt": str, "titular": str, "datos": list, "paso": list,
-       "procables": list, "vigilar": list, "fuentes": list}
+       "vigilar": list, "fuentes": list}
 TONOS = {"alza", "baja", "rebote", "lateral"}
 
 def validar(d):
@@ -22,10 +22,13 @@ def validar(d):
     if len(d["datos"]) != 4: raise ValueError("datos debe tener 4 elementos")
     for x in d["datos"]:
         if set(x) - {"k", "v", "c"} or x.get("c", "") not in ("", "u", "d"): raise ValueError(f"dato inválido: {x}")
-    for k in ("paso", "procables", "vigilar"):
+    d.pop("procables", None)  # sección retirada del tablero (dic 2026)
+    for k in ("paso", "vigilar"):
         if not (2 <= len(d[k]) <= 4): raise ValueError(f"'{k}' debe tener 2 a 4 puntos")
         for l in d[k]:
-            if not isinstance(l, str) or len(l) > 95: raise ValueError(f"punto demasiado largo en '{k}' (máx 95): {l}")
+            if not isinstance(l, dict) or set(l) != {"t", "u"}: raise ValueError(f"cada punto de '{k}' debe ser {{\"t\": texto, \"u\": link}}: {l}")
+            if not isinstance(l["t"], str) or not l["t"].strip() or len(l["t"]) > 110: raise ValueError(f"texto vacío o demasiado largo en '{k}' (máx 110): {l['t']}")
+            if not isinstance(l["u"], str) or not l["u"].startswith("https://") or len(l["u"]) > 400 or any(c in l["u"] for c in ' "<>'): raise ValueError(f"link inválido en '{k}' (https:// sin espacios): {l['u']}")
     for f in d["fuentes"]:
         if not str(f.get("u", "")).startswith("https://"): raise ValueError("fuente sin https")
 
